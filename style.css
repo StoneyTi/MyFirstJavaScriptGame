@@ -1,0 +1,30 @@
+#canvas,
+        #canvas2 {
+            border: 1px solid #000000;
+        }
+
+        .container {
+            display: flex;
+            gap: 10px;
+        }
+
+        .upgrades {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .button {
+            cursor: pointer;
+            height: 50px;
+            width: 200px;
+            font-size: 16px;
+            border-radius: 5px;
+            border: 1px solid black;
+            background-color: rgb(255, 191, 95);
+            white-space: pre-line;
+        }
+
+        .button:disabled {
+            background-color: rgb(150, 140, 126);
+        }
