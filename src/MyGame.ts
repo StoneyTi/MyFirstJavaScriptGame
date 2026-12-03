@@ -1,14 +1,12 @@
-// MyGame - Example implementation of Game interface
-
 import { Game, GameFramework } from "./index.js";
 import type { GameObject } from "./index.js";
 
 const CANVAS_WIDTH = 1000;
 const CANVAS_HEIGHT = 800;
-const rectangles: Rectangle[] = [];
 let RectangleCount = 1;
 let Points = 0;
 let speedMultiplier = 1;
+let SizeMultiplier = 1;
 
 class MyGame extends Game {
     init(): void { }
@@ -39,7 +37,6 @@ class MyGame extends Game {
             "black",
         );
         framework.addObject(rect);
-        rectangles.push(rect);
         RectangleCount++;
     }
 }
@@ -55,27 +52,30 @@ class Rectangle implements GameObject {
         public color: string,
     ) { }
 
+    get drawWidth(): number { return this.width * SizeMultiplier; }
+    get drawHeight(): number { return this.height * SizeMultiplier; }
+
     update(deltaTime: number): void {
         this.x += this.speedX * speedMultiplier * deltaTime;
         this.y += this.speedY * speedMultiplier * deltaTime;
 
         //Logik Links/Rechts
-        if (this.x + this.width > CANVAS_WIDTH) {
-            this.x = CANVAS_WIDTH - this.width;
+        if (this.x + this.drawWidth > CANVAS_WIDTH && this.speedX > 0) {
+            this.x = CANVAS_WIDTH - this.drawWidth;
             this.speedX *= -1;
             Points++;
-        } else if (this.x < 0) {
+        } else if (this.x < 0 && this.speedX < 0) {
             this.x = 0;
             this.speedX *= -1;
             Points++;
         }
 
         //Logik Oben/Unten
-        if (this.y + this.height > CANVAS_HEIGHT) {
-            this.y = CANVAS_HEIGHT - this.height;
+        if (this.y + this.drawHeight > CANVAS_HEIGHT && this.speedY > 0) {
+            this.y = CANVAS_HEIGHT - this.drawHeight;
             this.speedY *= -1;
             Points++;
-        } else if (this.y < 0) {
+        } else if (this.y < 0 && this.speedY < 0) {
             this.y = 0;
             this.speedY *= -1;
             Points++;
@@ -84,18 +84,22 @@ class Rectangle implements GameObject {
 
     render(ctx: CanvasRenderingContext2D): void {
         ctx.fillStyle = this.color;
-        ctx.fillRect(this.x, this.y, this.width, this.height);
+        ctx.fillRect(this.x, this.y, this.drawWidth, this.drawHeight);
     }
 }
 
 let newRectangleCost = 10;
+let biggerRectanglesCost = 30;
 let speedUpCost = 50;
 const newRectangleButton = document.getElementById("newRectangle") as HTMLButtonElement;
+const biggerRectanglesButton = document.getElementById("biggerRectangles") as HTMLButtonElement;
 const speedUpButton = document.getElementById("speedUp") as HTMLButtonElement;
 
 function updateButtons(): void {
     newRectangleButton.textContent = `New Rectangle\nCost: ${newRectangleCost} Points`;
     newRectangleButton.disabled = Points < newRectangleCost;
+    biggerRectanglesButton.textContent = `Bigger Rectangles\nCost: ${biggerRectanglesCost} Points`;
+    biggerRectanglesButton.disabled = Points < biggerRectanglesCost;
     speedUpButton.textContent = `Speed Up\nCost: ${speedUpCost} Points`;
     speedUpButton.disabled = Points < speedUpCost;
 }
@@ -114,6 +118,15 @@ speedUpButton.addEventListener("click", () => {
         Points -= speedUpCost;
         speedUpCost = Math.round(speedUpCost * 1.5);
         speedMultiplier *= 1.2;
+        updateButtons();
+    }
+});
+
+biggerRectanglesButton.addEventListener("click", () => {
+    if (Points >= biggerRectanglesCost) {
+        Points -= biggerRectanglesCost;
+        biggerRectanglesCost = Math.round(biggerRectanglesCost * 1.5);
+        SizeMultiplier *= 1.2
         updateButtons();
     }
 });
